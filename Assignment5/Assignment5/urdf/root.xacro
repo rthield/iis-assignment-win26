@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="domestic_serving_system">
+
+  <xacro:include filename="robot.xacro"/>
+  <xacro:include filename="kitchen.xacro"/>
+
+  <link name="world"/>
+
+  <joint name="world_to_kitchen_joint" type="fixed">
+    <parent link="world"/>
+    <child link="kitchen_link"/>
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </joint>
+
+  <joint name="world_to_robot_joint" type="fixed">
+    <parent link="world"/>
+    <child link="base_link"/>
+    <origin xyz="-0.5 1.0 0.0" rpy="0 0 -1.0"/>
+  </joint>
+
+  <!-- Added for Assignment 5 (Q3): camera frame in MuJoCo convention (looks along -Z, +Y up).
+       camera_link follows ROS REP-103 (+X forward, +Z up) and is pitched 0.25 rad down on its stick.
+       roll = pi/2 + 0.25 (undo the down-tilt) + 0.10 (look 6 deg up at the 0.9 m counter), yaw = -pi/2 -->
+  <link name="camera_mj_link"/>
+  <joint name="camera_mj_joint" type="fixed">
+    <parent link="camera_link"/>
+    <child link="camera_mj_link"/>
+    <origin xyz="0 0 0" rpy="1.9208 0 -1.5708"/>
+  </joint>
+
+</robot>

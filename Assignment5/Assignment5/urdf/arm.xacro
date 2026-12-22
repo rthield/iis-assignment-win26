@@ -1,0 +1,91 @@
+<?xml version="1.0"?>
+<!-- Root Xacro element defining the 2-DOF manipulator arm module -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="domestic_arm">
+
+  <!-- Default cross-sectional radius for the arm links (in meters) -->
+  <xacro:property name="default_link_radius" value="0.03"/>
+
+  <!-- Parameterized 2-DOF pitch arm macro with configurable link lengths and parent attachment -->
+  <xacro:macro name="manipulator_arm" params="prefix:='' parent_link:='base_mount_link' link1_length:=0.55 link2_length:=0.50 link_radius:=${default_link_radius}">
+
+    <!-- Shoulder pitch joint rotating upper_arm_link about the y-axis -->
+    <joint name="${prefix}shoulder_pitch_joint" type="revolute">
+      <parent link="${parent_link}"/>
+      <child link="${prefix}upper_arm_link"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit lower="-1.57" upper="0" effort="50.0" velocity="2.0"/>
+    </joint>
+
+    <!-- Upper arm link extending along +x by link1_length -->
+    <link name="${prefix}upper_arm_link">
+      <inertial>
+        <origin xyz="${link1_length / 2.0} 0 0" rpy="0 0 0"/>
+        <mass value="2.5"/>
+        <inertia ixx="0.02" ixy="0.0" ixz="0.0" iyy="0.15" iyz="0.0" izz="0.15"/>
+      </inertial>
+      <visual>
+        <origin xyz="${link1_length / 2.0} 0 0" rpy="0 1.5708 0"/>
+        <geometry>
+          <cylinder radius="${link_radius}" length="${link1_length}"/>
+        </geometry>
+        <material name="${prefix}arm_blue">
+          <color rgba="0.18 0.48 0.82 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="${link1_length / 2.0} 0 0" rpy="0 1.5708 0"/>
+        <geometry>
+          <cylinder radius="${link_radius}" length="${link1_length}"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <!-- Elbow pitch joint at the distal end of upper_arm_link rotating about the y-axis -->
+    <joint name="${prefix}elbow_pitch_joint" type="revolute">
+      <parent link="${prefix}upper_arm_link"/>
+      <child link="${prefix}forearm_link"/>
+      <origin xyz="${link1_length} 0 0" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit lower="-2.35" upper="1.57" effort="35.0" velocity="2.5"/>
+    </joint>
+
+    <!-- Forearm link extending along +x by link2_length -->
+    <link name="${prefix}forearm_link">
+      <inertial>
+        <origin xyz="${link2_length / 2.0} 0 0" rpy="0 0 0"/>
+        <mass value="1.5"/>
+        <inertia ixx="0.01" ixy="0.0" ixz="0.0" iyy="0.08" iyz="0.0" izz="0.08"/>
+      </inertial>
+      <visual>
+        <origin xyz="${link2_length / 2.0} 0 0" rpy="0 1.5708 0"/>
+        <geometry>
+          <cylinder radius="${link_radius * 0.85}" length="${link2_length}"/>
+        </geometry>
+        <material name="${prefix}arm_silver">
+          <color rgba="0.65 0.70 0.75 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="${link2_length / 2.0} 0 0" rpy="0 1.5708 0"/>
+        <geometry>
+          <cylinder radius="${link_radius * 0.85}" length="${link2_length}"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <!-- Tool attachment link at the tip of the forearm -->
+    <link name="${prefix}arm_tool_link"/>
+
+    <!-- Fixed joint placing arm_tool_link at the end of forearm_link -->
+    <joint name="${prefix}arm_tool_joint" type="fixed">
+      <parent link="${prefix}forearm_link"/>
+      <child link="${prefix}arm_tool_link"/>
+      <origin xyz="${link2_length} 0 0" rpy="0 0 0"/>
+    </joint>
+
+  </xacro:macro>
+
+
+
+</robot>

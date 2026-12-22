@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="domestic_assistant_robot">
+
+  <xacro:include filename="base.xacro"/>
+  <xacro:include filename="arm.xacro"/>
+  <xacro:include filename="gripper.xacro"/>
+
+  <xacro:macro name="domestic_robot" params="prefix:='' base_radius:=0.25 base_height:=0.120 link1_length:=0.55 link2_length:=0.50 gripper_span:=0.14">
+    <xacro:robot_base prefix="${prefix}" base_radius="${base_radius}" base_height="${base_height}" />
+
+    <xacro:manipulator_arm prefix="${prefix}"
+                           parent_link="${prefix}base_mount_link"
+                           link1_length="${link1_length}"
+                           link2_length="${link2_length}"/>
+
+    <xacro:claw_gripper prefix="${prefix}"
+                        parent_link="${prefix}arm_tool_link"
+                        gripper_span="${gripper_span}"
+                        finger_length="0.10"/>
+  </xacro:macro>
+
+  <xacro:domestic_robot/>
+
+</robot>

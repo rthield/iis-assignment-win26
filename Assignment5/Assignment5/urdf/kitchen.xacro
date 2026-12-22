@@ -1,0 +1,321 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="kitchen_environment">
+
+  <xacro:macro name="kitchen_scene" params="prefix:='' counter_height:=0.90 shelf_height:=0.40">
+
+    <link name="${prefix}kitchen_link"/>
+    <!-- ===================================================================== -->
+    <!-- KITCHEN COUNTER (simple box with top surface at z = counter_height)   -->
+    <!-- ===================================================================== -->
+    <link name="${prefix}counter_link">
+      <inertial>
+        <origin xyz="1.90 -2.0 ${counter_height / 2.0}" rpy="0 0 0"/>
+        <mass value="50.0"/>
+        <inertia ixx="2.0" ixy="0.0" ixz="0.0" iyy="2.0" iyz="0.0" izz="2.0"/>
+      </inertial>
+      <visual>
+        <origin xyz="1.90 -2.0 ${counter_height / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.60 1.20 ${counter_height}"/>
+        </geometry>
+        <material name="counter_wood">
+          <color rgba="0.62 0.42 0.24 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="1.90 -2.0 ${counter_height / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.60 1.20 ${counter_height}"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <!-- ===================================================================== -->
+    <!-- EVA'S MUG (cylinder of radius 0.08 m, height 0.12 m on the counter)  -->
+    <!-- ===================================================================== -->
+    <xacro:property name="mug_radius" value="0.08"/>
+    <xacro:property name="mug_height" value="0.12"/>
+    <link name="${prefix}eva_mug_link">
+      <inertial>
+        <origin xyz="0 0 ${mug_height / 2.0}" rpy="0 0 0"/>
+        <mass value="0.25"/>
+        <inertia ixx="0.001" ixy="0.0" ixz="0.0" iyy="0.001" iyz="0.0" izz="0.001"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 ${mug_height / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="${mug_radius}" length="${mug_height}"/>
+        </geometry>
+        <material name="mug_ceramic">
+          <color rgba="0.92 0.92 0.94 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${mug_height / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="${mug_radius}" length="${mug_height}"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <!-- Fixed joint anchoring Eva's mug to the top surface of the counter -->
+    <joint name="${prefix}counter_to_mug_joint" type="fixed">
+      <parent link="${prefix}counter_link"/>
+      <child link="${prefix}eva_mug_link"/>
+      <origin xyz="1.75 -2.2 ${counter_height}" rpy="0 0 0"/>
+    </joint>
+
+    <!-- ===================================================================== -->
+    <!-- REFRIGERATOR CAVITY (hollow box built from back, left, right, top,    -->
+    <!-- and bottom walls so the interior cavity is open in front)             -->
+    <!-- ===================================================================== -->
+    <xacro:property name="fridge_height" value="1.60"/>
+    <xacro:property name="fridge_width" value="0.65"/>
+    <xacro:property name="fridge_depth" value="0.60"/>
+    <xacro:property name="wall_t" value="0.03"/>
+    <xacro:property name="fridge_x_center" value="0.90"/>
+    <xacro:property name="fridge_y_center" value="0.75"/>
+
+    <link name="${prefix}fridge_link">
+      <inertial>
+        <origin xyz="${fridge_x_center} ${fridge_y_center} ${fridge_height / 2.0}" rpy="0 0 0"/>
+        <mass value="80.0"/>
+        <inertia ixx="5.0" ixy="0.0" ixz="0.0" iyy="5.0" iyz="0.0" izz="5.0"/>
+      </inertial>
+
+      <!-- Back wall -->
+      <visual>
+        <origin xyz="${fridge_x_center + fridge_depth/2.0 - wall_t/2.0} ${fridge_y_center} ${fridge_height / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${wall_t} ${fridge_width} ${fridge_height}"/>
+        </geometry>
+        <material name="fridge_white">
+          <color rgba="0.85 0.88 0.90 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="${fridge_x_center + fridge_depth/2.0 - wall_t/2.0} ${fridge_y_center} ${fridge_height / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${wall_t} ${fridge_width} ${fridge_height}"/>
+        </geometry>
+      </collision>
+
+      <!-- Left wall (-y side) -->
+      <visual>
+        <origin xyz="${fridge_x_center} ${fridge_y_center - fridge_width/2.0 + wall_t/2.0} ${fridge_height / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${fridge_depth} ${wall_t} ${fridge_height}"/>
+        </geometry>
+        <material name="fridge_white"/>
+      </visual>
+      <collision>
+        <origin xyz="${fridge_x_center} ${fridge_y_center - fridge_width/2.0 + wall_t/2.0} ${fridge_height / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${fridge_depth} ${wall_t} ${fridge_height}"/>
+        </geometry>
+      </collision>
+
+      <!-- Right wall (+y side) -->
+      <visual>
+        <origin xyz="${fridge_x_center} ${fridge_y_center + fridge_width/2.0 - wall_t/2.0} ${fridge_height / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${fridge_depth} ${wall_t} ${fridge_height}"/>
+        </geometry>
+        <material name="fridge_white"/>
+      </visual>
+      <collision>
+        <origin xyz="${fridge_x_center} ${fridge_y_center + fridge_width/2.0 - wall_t/2.0} ${fridge_height / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${fridge_depth} ${wall_t} ${fridge_height}"/>
+        </geometry>
+      </collision>
+
+      <!-- Bottom base panel -->
+      <visual>
+        <origin xyz="${fridge_x_center} ${fridge_y_center} ${wall_t / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${fridge_depth} ${fridge_width} ${wall_t}"/>
+        </geometry>
+        <material name="fridge_white"/>
+      </visual>
+      <collision>
+        <origin xyz="${fridge_x_center} ${fridge_y_center} ${wall_t / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${fridge_depth} ${fridge_width} ${wall_t}"/>
+        </geometry>
+      </collision>
+
+      <!-- Top ceiling panel -->
+      <visual>
+        <origin xyz="${fridge_x_center} ${fridge_y_center} ${fridge_height - wall_t / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${fridge_depth} ${fridge_width} ${wall_t}"/>
+        </geometry>
+        <material name="fridge_white"/>
+      </visual>
+      <collision>
+        <origin xyz="${fridge_x_center} ${fridge_y_center} ${fridge_height - wall_t / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${fridge_depth} ${fridge_width} ${wall_t}"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <!-- ===================================================================== -->
+    <!-- FRIDGE SHELF (horizontal plate inside cavity at z = shelf_height)     -->
+    <!-- ===================================================================== -->
+    <xacro:property name="shelf_thick" value="0.02"/>
+    <link name="${prefix}fridge_shelf_link">
+      <inertial>
+        <origin xyz="0 0 ${-shelf_thick / 2.0}" rpy="0 0 0"/>
+        <mass value="1.5"/>
+        <inertia ixx="0.05" ixy="0.0" ixz="0.0" iyy="0.05" iyz="0.0" izz="0.08"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 ${-shelf_thick / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${fridge_depth - 2*wall_t} ${fridge_width - 2*wall_t} ${shelf_thick}"/>
+        </geometry>
+        <material name="shelf_glass">
+          <color rgba="0.70 0.85 0.95 0.8"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${-shelf_thick / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${fridge_depth - 2*wall_t} ${fridge_width - 2*wall_t} ${shelf_thick}"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <!-- Fixed joint placing the shelf top surface at z = shelf_height (0.40 m) -->
+    <joint name="${prefix}fridge_to_shelf_joint" type="fixed">
+      <parent link="${prefix}fridge_link"/>
+      <child link="${prefix}fridge_shelf_link"/>
+      <origin xyz="${fridge_x_center} ${fridge_y_center} ${shelf_height}" rpy="0 0 0"/>
+    </joint>
+
+    <!-- ===================================================================== -->
+    <!-- MILK CARTON (0.10 m W x 0.10 m D x 0.20 m H resting on the shelf)    -->
+    <!-- ===================================================================== -->
+    <xacro:property name="carton_w" value="0.10"/>
+    <xacro:property name="carton_d" value="0.10"/>
+    <xacro:property name="carton_h" value="0.20"/>
+    <link name="${prefix}milk_carton_link">
+      <inertial>
+        <origin xyz="0 0 ${carton_h / 2.0}" rpy="0 0 0"/>
+        <mass value="1.06"/>
+        <inertia ixx="0.005" ixy="0.0" ixz="0.0" iyy="0.005" iyz="0.0" izz="0.003"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 ${carton_h / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${carton_d} ${carton_w} ${carton_h}"/>
+        </geometry>
+        <material name="milk_carton_blue">
+          <color rgba="0.20 0.55 0.88 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${carton_h / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${carton_d} ${carton_w} ${carton_h}"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <!-- Fixed joint placing the milk carton directly on top of the fridge shelf -->
+    <joint name="${prefix}shelf_to_milk_joint" type="fixed">
+      <parent link="${prefix}fridge_shelf_link"/>
+      <child link="${prefix}milk_carton_link"/>
+      <origin xyz="-0.05 -0.10 0.0" rpy="0 0 0"/>
+    </joint>
+
+    <!-- ===================================================================== -->
+    <!-- FRIDGE DOOR (hinged revolute door swinging about vertical z-axis)     -->
+    <!-- ===================================================================== -->
+    <xacro:property name="door_thick" value="0.04"/>
+    <link name="${prefix}fridge_door_link">
+      <inertial>
+        <origin xyz="0.0 ${fridge_width / 2.0} ${fridge_height / 2.0}" rpy="0 0 0"/>
+        <mass value="6.0"/>
+        <inertia ixx="1.2" ixy="0.0" ixz="0.0" iyy="1.2" iyz="0.0" izz="0.6"/>
+      </inertial>
+      <visual>
+        <origin xyz="0.0 ${fridge_width / 2.0} ${fridge_height / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${door_thick} ${fridge_width} ${fridge_height}"/>
+        </geometry>
+        <material name="fridge_door_white">
+          <color rgba="0.90 0.92 0.94 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0.0 ${fridge_width / 2.0} ${fridge_height / 2.0}" rpy="0 0 0"/>
+        <geometry>
+          <box size="${door_thick} ${fridge_width} ${fridge_height}"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <!-- Revolute hinge joint along the front-left edge of the fridge -->
+    <joint name="${prefix}fridge_door_hinge_joint" type="revolute">
+      <parent link="${prefix}fridge_link"/>
+      <child link="${prefix}fridge_door_link"/>
+      <origin xyz="${fridge_x_center - fridge_depth/2.0 - door_thick/2.0} ${fridge_y_center - fridge_width/2.0} 0.0" rpy="0 0 0"/>
+      <axis xyz="0 0 1"/>
+      <limit upper="1.5708" lower="0.0" effort="30.0" velocity="1.5"/>
+    </joint>
+
+
+    <!-- ===================================================================== -->
+    <!-- FRIDGE DOOR HANDLE (box pull handle mounted on front of door)         -->
+    <!-- ===================================================================== -->
+    <xacro:property name="handle_w" value="0.03"/>
+    <xacro:property name="handle_d" value="0.05"/>
+    <xacro:property name="handle_h" value="0.25"/>
+    <link name="${prefix}fridge_handle_link">
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="0.2"/>
+        <inertia ixx="0.002" ixy="0.0" ixz="0.0" iyy="0.002" iyz="0.0" izz="0.001"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="${handle_d} ${handle_w} ${handle_h}"/>
+        </geometry>
+        <material name="handle_metal">
+          <color rgba="0.35 0.38 0.42 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="${handle_d} ${handle_w} ${handle_h}"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}fridge_door_to_handle_joint" type="fixed">
+      <parent link="${prefix}fridge_door_link"/>
+      <child link="${prefix}fridge_handle_link"/>
+      <origin xyz="${-door_thick/2.0 - handle_d/2.0} ${fridge_width - 0.08} 1.00" rpy="0 0 0"/>
+    </joint>
+
+    <joint name="${prefix}kitchen_to_counter" type="fixed">
+      <child link="${prefix}counter_link"/>
+      <parent link="${prefix}kitchen_link"/>
+    </joint>
+
+    <joint name="${prefix}kitchen_to_fridge" type="fixed">
+      <child link="${prefix}fridge_link"/>
+      <parent link="${prefix}kitchen_link"/>
+    </joint>
+
+    
+  </xacro:macro>
+
+  <xacro:kitchen_scene/>
+
+</robot>

@@ -1,0 +1,416 @@
+<?xml version="1.0"?>
+<!-- Root Xacro element defining the multi-layer mobile base module -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="multi_layer_turtle_robot">
+
+  <!-- Default geometric parameters for plate radius, inter-plate height, camera stick, and camera tilt -->
+  <xacro:property name="base_radius" value="0.20"/>
+  <xacro:property name="base_height" value="0.12"/>
+  <xacro:property name="stick_height" value="0.45"/>
+  <xacro:property name="camera_pitch" value="0.25"/>
+  <xacro:property name="arm_radius" value="0.03"/>
+
+  <!-- Parameterized macro generating the multi-plate chassis, drive wheels, casters, camera mast, and mount frame -->
+  <xacro:macro name="robot_base" params="prefix:='' base_radius:=${base_radius} base_height:=${base_height} stick_height:=${stick_height} camera_pitch:=${camera_pitch} arm_radius:=${arm_radius}">
+
+    <!-- Derived plate and pillar dimensions scaled from base_radius and base_height -->
+    <xacro:property name="plate_thick" value="0.005"/>
+    <xacro:property name="plate_box_x" value="${base_radius * 0.6665}"/>
+    <xacro:property name="plate_y_size" value="${base_radius * 2.0}"/>
+    <xacro:property name="plate_cyl_offset_x" value="${plate_box_x / 2.0}"/>
+    <xacro:property name="pillar_len" value="${base_height * 2.0}"/>
+    <xacro:property name="stick_radius" value="0.012"/>
+    <xacro:property name="stick_back_x" value="${-(plate_cyl_offset_x + base_radius - 0.04)}"/>
+
+    <!-- Material definitions for chassis plates, wheels, support pillars, rotation markers, and camera -->
+    <material name="${prefix}plate_green">
+      <color rgba="0.156 0.686 0.490 1.0"/>
+    </material>
+
+    <material name="${prefix}wheel_black">
+      <color rgba="0.15 0.15 0.15 1.0"/>
+    </material>
+
+    <material name="${prefix}pillar_grey">
+      <color rgba="0.45 0.45 0.45 1.0"/>
+    </material>
+
+    <material name="${prefix}dot_white">
+      <color rgba="1.0 1.0 1.0 1.0"/>
+    </material>
+
+    <material name="${prefix}camera_dark">
+      <color rgba="0.12 0.14 0.18 1.0"/>
+    </material>
+
+    <!-- Root base reference link -->
+    <link name="${prefix}base_link"/>
+
+    <!-- Fixed joint elevating the bottom plate above the root reference frame -->
+    <joint name="${prefix}base_footprint_joint" type="fixed">
+      <parent link="${prefix}base_link"/>
+      <child link="${prefix}plate_bottom"/>
+      <origin xyz="0 0 0.08" rpy="0 0 0"/>
+    </joint>
+
+    <!-- Bottom chassis plate (center box plus two end cylinders forming a stadium profile) -->
+    <link name="${prefix}plate_bottom">
+      <!-- Added for Assignment 5: the base needs mass, otherwise the arm + carton tip the robot over -->
+      <inertial>
+        <origin xyz="0 0 0.05" rpy="0 0 0"/>
+        <mass value="20.0"/>
+        <inertia ixx="0.35" ixy="0" ixz="0" iyy="0.35" iyz="0" izz="0.6"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 ${plate_thick / 2.0}" rpy="0 0 0"/>
+        <geometry><box size="${plate_box_x} ${plate_y_size} ${plate_thick}"/></geometry>
+        <material name="${prefix}plate_green"/>
+      </visual>
+      <visual>
+        <origin xyz="${plate_cyl_offset_x} 0 ${plate_thick / 2.0}" rpy="0 0 0"/>
+        <geometry><cylinder radius="${base_radius}" length="${plate_thick}"/></geometry>
+        <material name="${prefix}plate_green"/>
+      </visual>
+      <visual>
+        <origin xyz="${-plate_cyl_offset_x} 0 ${plate_thick / 2.0}" rpy="0 0 0"/>
+        <geometry><cylinder radius="${base_radius}" length="${plate_thick}"/></geometry>
+        <material name="${prefix}plate_green"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${plate_thick / 2.0}" rpy="0 0 0"/>
+        <geometry><box size="${plate_box_x} ${plate_y_size} ${plate_thick}"/></geometry>
+      </collision>
+    </link>
+
+    <!-- Middle chassis plate -->
+    <link name="${prefix}plate_middle">
+      <visual>
+        <origin xyz="0 0 ${plate_thick / 2.0}" rpy="0 0 0"/>
+        <geometry><box size="${plate_box_x} ${plate_y_size} ${plate_thick}"/></geometry>
+        <material name="${prefix}plate_green"/>
+      </visual>
+      <visual>
+        <origin xyz="${plate_cyl_offset_x} 0 ${plate_thick / 2.0}" rpy="0 0 0"/>
+        <geometry><cylinder radius="${base_radius}" length="${plate_thick}"/></geometry>
+        <material name="${prefix}plate_green"/>
+      </visual>
+      <visual>
+        <origin xyz="${-plate_cyl_offset_x} 0 ${plate_thick / 2.0}" rpy="0 0 0"/>
+        <geometry><cylinder radius="${base_radius}" length="${plate_thick}"/></geometry>
+        <material name="${prefix}plate_green"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${plate_thick / 2.0}" rpy="0 0 0"/>
+        <geometry><box size="${plate_box_x} ${plate_y_size} ${plate_thick}"/></geometry>
+      </collision>
+    </link>
+
+    <!-- Fixed joint stacking the middle plate at z = base_height above the bottom plate -->
+    <joint name="${prefix}joint_plate_middle" type="fixed">
+      <parent link="${prefix}plate_bottom"/>
+      <child link="${prefix}plate_middle"/>
+      <origin xyz="0 0 ${base_height}" rpy="0 0 0"/>
+    </joint>
+
+    <!-- Top chassis plate -->
+    <link name="${prefix}plate_top">
+      <visual>
+        <origin xyz="0 0 ${plate_thick / 2.0}" rpy="0 0 0"/>
+        <geometry><box size="${plate_box_x} ${plate_y_size} ${plate_thick}"/></geometry>
+        <material name="${prefix}plate_green"/>
+      </visual>
+      <visual>
+        <origin xyz="${plate_cyl_offset_x} 0 ${plate_thick / 2.0}" rpy="0 0 0"/>
+        <geometry><cylinder radius="${base_radius}" length="${plate_thick}"/></geometry>
+        <material name="${prefix}plate_green"/>
+      </visual>
+      <visual>
+        <origin xyz="${-plate_cyl_offset_x} 0 ${plate_thick / 2.0}" rpy="0 0 0"/>
+        <geometry><cylinder radius="${base_radius}" length="${plate_thick}"/></geometry>
+        <material name="${prefix}plate_green"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${plate_thick / 2.0}" rpy="0 0 0"/>
+        <geometry><box size="${plate_box_x} ${plate_y_size} ${plate_thick}"/></geometry>
+      </collision>
+    </link>
+
+    <!-- Fixed joint stacking the top plate at z = base_height above the middle plate -->
+    <joint name="${prefix}joint_plate_top" type="fixed">
+      <parent link="${prefix}plate_middle"/>
+      <child link="${prefix}plate_top"/>
+      <origin xyz="0 0 ${base_height}" rpy="0 0 0"/>
+    </joint>
+
+    <!-- Vertical camera stick mounted at the back (-x) of the top chassis plate -->
+    <link name="${prefix}camera_stick_link">
+      <visual>
+        <origin xyz="0 0 ${stick_height / 2.0}" rpy="0 0 0"/>
+        <geometry><cylinder radius="${stick_radius}" length="${stick_height}"/></geometry>
+        <material name="${prefix}pillar_grey"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 ${stick_height / 2.0}" rpy="0 0 0"/>
+        <geometry><cylinder radius="${stick_radius}" length="${stick_height}"/></geometry>
+      </collision>
+    </link>
+
+    <!-- Fixed joint anchoring the camera stick to the top surface at the rear of plate_top -->
+    <joint name="${prefix}plate_top_to_camera_stick_joint" type="fixed">
+      <parent link="${prefix}plate_top"/>
+      <child link="${prefix}camera_stick_link"/>
+      <origin xyz="${stick_back_x} 0 ${plate_thick}" rpy="0 0 0"/>
+    </joint>
+
+    <!-- Camera link mounted at the peak of the stick; +x points forward toward the scene (pitched by camera_pitch) -->
+    <link name="${prefix}camera_link">
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="0.15"/>
+        <inertia ixx="0.0002" ixy="0" ixz="0" iyy="0.0002" iyz="0" izz="0.0002"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry><box size="0.03 0.09 0.03"/></geometry>
+        <material name="${prefix}camera_dark"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry><box size="0.03 0.09 0.03"/></geometry>
+      </collision>
+    </link>
+
+    <!-- Fixed joint at peak of stick with pitch rotation about y (positive pitch tilts +x downward toward scene) -->
+    <joint name="${prefix}camera_stick_to_camera_joint" type="fixed">
+      <parent link="${prefix}camera_stick_link"/>
+      <child link="${prefix}camera_link"/>
+      <origin xyz="0 0 ${stick_height}" rpy="0 ${camera_pitch} 0"/>
+    </joint>
+
+    <!-- Four vertical support pillars spanning across the plate tiers -->
+    <link name="${prefix}pillar_front_left"><visual><geometry><cylinder radius="0.01" length="${pillar_len}"/></geometry><material name="${prefix}pillar_grey"/></visual></link>
+    <link name="${prefix}pillar_front_right"><visual><geometry><cylinder radius="0.01" length="${pillar_len}"/></geometry><material name="${prefix}pillar_grey"/></visual></link>
+    <link name="${prefix}pillar_back_left"><visual><geometry><cylinder radius="0.01" length="${pillar_len}"/></geometry><material name="${prefix}pillar_grey"/></visual></link>
+    <link name="${prefix}pillar_back_right"><visual><geometry><cylinder radius="0.01" length="${pillar_len}"/></geometry><material name="${prefix}pillar_grey"/></visual></link>
+
+    <!-- Fixed joints attaching each support pillar to the bottom plate -->
+    <joint name="${prefix}joint_pillar_fl" type="fixed"><parent link="${prefix}plate_bottom"/><child link="${prefix}pillar_front_left"/><origin xyz="0.18 0.08 ${base_height}" rpy="0 0 0"/></joint>
+    <joint name="${prefix}joint_pillar_fr" type="fixed"><parent link="${prefix}plate_bottom"/><child link="${prefix}pillar_front_right"/><origin xyz="0.18 -0.08 ${base_height}" rpy="0 0 0"/></joint>
+    <joint name="${prefix}joint_pillar_bl" type="fixed"><parent link="${prefix}plate_bottom"/><child link="${prefix}pillar_back_left"/><origin xyz="-0.18 0.08 ${base_height}" rpy="0 0 0"/></joint>
+    <joint name="${prefix}joint_pillar_br" type="fixed"><parent link="${prefix}plate_bottom"/><child link="${prefix}pillar_back_right"/><origin xyz="-0.18 -0.08 ${base_height}" rpy="0 0 0"/></joint>
+
+    <!-- Left motorized drive wheel -->
+    <link name="${prefix}left_wheel">
+      <!-- Added for Assignment 5: wheel mass/inertia for the dynamic simulation -->
+      <inertial>
+        <mass value="0.5"/>
+        <inertia ixx="0.0008" ixy="0" ixz="0" iyy="0.0016" iyz="0" izz="0.0008"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+        <geometry><cylinder radius="0.08" length="0.025"/></geometry>
+        <material name="${prefix}wheel_black"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+        <geometry><cylinder radius="0.08" length="0.025"/></geometry>
+      </collision>
+    </link>
+
+    <!-- Revolute joint for left wheel rotation about the y-axis within [-2*pi, 2*pi] -->
+    <joint name="${prefix}left_wheel_joint" type="continuous">  <!-- was revolute within +-2pi: only ~0.5 m of travel -->
+      <parent link="${prefix}plate_bottom"/>
+      <child link="${prefix}left_wheel"/>
+      <origin xyz="0 ${base_radius} 0.0" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit lower="${-2*pi}" upper="${2*pi}" effort="10.0" velocity="5.0"/>
+    </joint>
+
+    <!-- Visual rotation indicator bar mounted on the left wheel -->
+    <link name="${prefix}left_wheel_indicator">
+      <visual>
+        <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+        <geometry><box size="0.06 0.02 0.005"/></geometry>
+        <material name="${prefix}dot_white"/>
+      </visual>
+    </link>
+
+    <!-- Fixed joint attaching the left wheel indicator to the left wheel -->
+    <joint name="${prefix}left_wheel_indicator_joint" type="fixed">
+      <parent link="${prefix}left_wheel"/>
+      <child link="${prefix}left_wheel_indicator"/>
+      <origin xyz="0.03 0.0135 0.0" rpy="0 0 0"/>
+    </joint>
+
+    <!-- Right motorized drive wheel -->
+    <link name="${prefix}right_wheel">
+      <!-- Added for Assignment 5: wheel mass/inertia for the dynamic simulation -->
+      <inertial>
+        <mass value="0.5"/>
+        <inertia ixx="0.0008" ixy="0" ixz="0" iyy="0.0016" iyz="0" izz="0.0008"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+        <geometry><cylinder radius="0.08" length="0.025"/></geometry>
+        <material name="${prefix}wheel_black"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+        <geometry><cylinder radius="0.08" length="0.025"/></geometry>
+      </collision>
+    </link>
+
+    <!-- Revolute joint for right wheel rotation about the y-axis within [-2*pi, 2*pi] -->
+    <joint name="${prefix}right_wheel_joint" type="continuous">  <!-- was revolute within +-2pi: only ~0.5 m of travel -->
+      <parent link="${prefix}plate_bottom"/>
+      <child link="${prefix}right_wheel"/>
+      <origin xyz="0 ${-base_radius} 0.0" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit lower="${-2*pi}" upper="${2*pi}" effort="10.0" velocity="5.0"/>
+    </joint>
+
+    <!-- Visual rotation indicator bar mounted on the right wheel -->
+    <link name="${prefix}right_wheel_indicator">
+      <visual>
+        <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+        <geometry><box size="0.06 0.02 0.005"/></geometry>
+        <material name="${prefix}dot_white"/>
+      </visual>
+    </link>
+
+    <!-- Fixed joint attaching the right wheel indicator to the right wheel -->
+    <joint name="${prefix}right_wheel_indicator_joint" type="fixed">
+      <parent link="${prefix}right_wheel"/>
+      <child link="${prefix}right_wheel_indicator"/>
+      <origin xyz="0.03 -0.0135 0.0" rpy="0 0 0"/>
+    </joint>
+
+    <!-- Front caster swivel yoke link -->
+    <link name="${prefix}caster_front_swivel_link">
+      <inertial>
+        <mass value="0.01"/>
+        <origin xyz="0 0 0"/>
+        <inertia ixx="0.00001" ixy="0" ixz="0" iyy="0.00001" iyz="0" izz="0.00001"/>
+      </inertial>
+    </link>
+
+    <!-- Revolute steering joint for front caster swivel about the z-axis -->
+    <joint name="${prefix}caster_front_swivel_joint" type="revolute">
+      <parent link="${prefix}plate_bottom"/>
+      <child link="${prefix}caster_front_swivel_link"/>
+      <origin xyz="0.21 0 -0.04" rpy="0 0 0"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="${-2*pi}" upper="${2*pi}" effort="10.0" velocity="5.0"/>
+      <dynamics damping="0.001" friction="0.0"/>
+    </joint>
+
+    <!-- Front caster wheel link -->
+    <link name="${prefix}caster_front_wheel">
+      <visual>
+        <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+        <geometry><cylinder radius="0.04" length="0.04"/></geometry>
+        <material name="${prefix}wheel_black"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+        <geometry><cylinder radius="0.04" length="0.04"/></geometry>
+      </collision>
+    </link>
+
+    <!-- Revolute rolling joint for front caster wheel about the y-axis -->
+    <joint name="${prefix}caster_front_wheel_joint" type="revolute">
+      <parent link="${prefix}caster_front_swivel_link"/>
+      <child link="${prefix}caster_front_wheel"/>
+      <origin xyz="-0.015 0 0" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit lower="${-2*pi}" upper="${2*pi}" effort="10.0" velocity="5.0"/>
+      <dynamics damping="0.001" friction="0.0"/>
+    </joint>
+
+    <!-- Visual rotation indicator bar on the front caster wheel -->
+    <link name="${prefix}caster_front_indicator">
+      <visual>
+        <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+        <geometry><box size="0.03 0.015 0.005"/></geometry>
+        <material name="${prefix}dot_white"/>
+      </visual>
+    </link>
+
+    <!-- Fixed joint attaching the front caster indicator to the front caster wheel -->
+    <joint name="${prefix}caster_front_indicator_joint" type="fixed">
+      <parent link="${prefix}caster_front_wheel"/>
+      <child link="${prefix}caster_front_indicator"/>
+      <origin xyz="0.015 0.021 0.0" rpy="0 0 0"/>
+    </joint>
+
+    <!-- Back caster swivel yoke link -->
+    <link name="${prefix}caster_back_swivel_link">
+      <inertial>
+        <mass value="0.01"/>
+        <origin xyz="0 0 0"/>
+        <inertia ixx="0.00001" ixy="0" ixz="0" iyy="0.00001" iyz="0" izz="0.00001"/>
+      </inertial>
+    </link>
+
+    <!-- Revolute steering joint for back caster swivel about the z-axis -->
+    <joint name="${prefix}caster_back_swivel_joint" type="revolute">
+      <parent link="${prefix}plate_bottom"/>
+      <child link="${prefix}caster_back_swivel_link"/>
+      <origin xyz="-0.21 0 -0.04" rpy="0 0 0"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="${-2*pi}" upper="${2*pi}" effort="10.0" velocity="5.0"/>
+      <dynamics damping="0.001" friction="0.0"/>
+    </joint>
+
+    <!-- Back caster wheel link -->
+    <link name="${prefix}caster_back_wheel">
+      <visual>
+        <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+        <geometry><cylinder radius="0.04" length="0.04"/></geometry>
+        <material name="${prefix}wheel_black"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+        <geometry><cylinder radius="0.04" length="0.04"/></geometry>
+      </collision>
+    </link>
+
+    <!-- Revolute rolling joint for back caster wheel about the y-axis -->
+    <joint name="${prefix}caster_back_wheel_joint" type="revolute">
+      <parent link="${prefix}caster_back_swivel_link"/>
+      <child link="${prefix}caster_back_wheel"/>
+      <origin xyz="-0.015 0 0" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit lower="${-2*pi}" upper="${2*pi}" effort="10.0" velocity="5.0"/>
+      <dynamics damping="0.001" friction="0.0"/>
+    </joint>
+
+    <!-- Visual rotation indicator bar on the back caster wheel -->
+    <link name="${prefix}caster_back_indicator">
+      <visual>
+        <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+        <geometry><box size="0.03 0.015 0.005"/></geometry>
+        <material name="${prefix}dot_white"/>
+      </visual>
+    </link>
+
+    <!-- Fixed joint attaching the back caster indicator to the back caster wheel -->
+    <joint name="${prefix}caster_back_indicator_joint" type="fixed">
+      <parent link="${prefix}caster_back_wheel"/>
+      <child link="${prefix}caster_back_indicator"/>
+      <origin xyz="0.015 0.021 0.0" rpy="0 0 0"/>
+    </joint>
+
+    <!-- Mounting link at the top surface of plate_top for attaching downstream modules -->
+    <link name="${prefix}base_mount_link"/>
+
+    <!-- Fixed joint placing base_mount_link directly above plate_top -->
+    <joint name="${prefix}base_to_mount_joint" type="fixed">
+      <parent link="${prefix}plate_top"/>
+      <child link="${prefix}base_mount_link"/>
+      <origin xyz="0 0 ${plate_thick+arm_radius}" rpy="0 0 0"/>
+    </joint>
+  </xacro:macro>
+
+ 
+
+</robot>
